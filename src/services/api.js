@@ -1,5 +1,3 @@
-import { buildDefaultSeo } from "./seoService";
-
 /**
  * Environment-Driven API Configuration
  * Resolves the backend API base URL from Vite environment variables (VITE_API_URL).
@@ -160,15 +158,10 @@ export const api = {
 
   // 2. Create Product
   async createProduct(productData) {
-    const seoDecorated = {
-      ...buildDefaultSeo(productData),
-      ...productData,
-    };
-
     const res = await fetch(`${API_BASE}/products`, {
       method: "POST",
       headers: getAuthHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(seoDecorated),
+      body: JSON.stringify(productData),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.success) {
@@ -179,15 +172,10 @@ export const api = {
 
   // 3. Update Product
   async updateProduct(id, productData) {
-    const seoDecorated = {
-      ...buildDefaultSeo(productData),
-      ...productData,
-    };
-
     const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
       method: "PUT",
       headers: getAuthHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(seoDecorated),
+      body: JSON.stringify(productData),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.success) {

@@ -51,7 +51,7 @@ export function DeleteConfirmModal({ isOpen, product, onConfirm, onCancel }) {
           </div>
 
           <p className="text-xs text-[#68736B] leading-relaxed">
-            This action will delete the item and its SEO configuration from the catalog database.
+            This action will delete the item from the catalog database.
           </p>
         </div>
 

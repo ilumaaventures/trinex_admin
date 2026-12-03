@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 import { TechnicalIcon } from "../ui/TechnicalIcon";
 
 export function ProductTable({ products, categories = [], onEdit, onDelete, onToggleVisibility }) {
@@ -158,9 +158,9 @@ export function ProductTable({ products, categories = [], onEdit, onDelete, onTo
                         type="button"
                         onClick={() => onEdit(product)}
                         className="px-2.5 py-1 bg-[#345B43] hover:bg-[#263B2D] text-[#A6C96A] text-xs font-bold rounded-[2px] transition-colors cursor-pointer"
-                        title="Edit product & SEO"
+                        title="Edit product"
                       >
-                        EDIT &amp; SEO
+                        EDIT
                       </button>
                       <button
                         type="button"

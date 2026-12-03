@@ -119,7 +119,7 @@ export function ProductCardGrid({ products, categories = [], onEdit, onDelete, o
                   onClick={() => onEdit(product)}
                   className="px-2 py-1 bg-[#345B43] text-[#6F966B] hover:bg-[#345B43] text-[11px] font-bold rounded-[2px] cursor-pointer"
                 >
-                  EDIT &amp; SEO
+                  EDIT
                 </button>
                 <button
                   type="button"

@@ -246,7 +246,7 @@ export default function App() {
             String(p.id || p._id) === String(productData.id) ? { ...p, ...updated } : p
           )
         );
-        setToastMessage(`Product "${productData.partNumber}" updated with SEO.`);
+        setToastMessage(`Product "${productData.partNumber}" updated successfully.`);
       } else {
         const created = await api.createProduct(productData);
         setProducts((prev) => [created, ...prev]);
@@ -459,11 +459,11 @@ export default function App() {
     const rows = products.map((item) => {
       const categoryName = item.category || item.categoryKey || "UNSPECIFIED";
       const productName = item.partNumber || item.name || item.title || "";
-      const quantity = item.stock ?? 0;
-      const stockPlace = item.location || "Ready Stock (Delhi)";
+      const quantity = item.stock ?? "";
+      const stockPlace = item.location || "";
       const description = item.description || "";
-      const delivery = item.delivery || "Immediate Dispatch";
-      const compliance = item.compliance || "MIL-STD-883 / ISO 9001";
+      const delivery = item.delivery || "";
+      const compliance = item.compliance || "";
       const visibility = item.isHidden ? "Hidden from Website" : "Live on Website";
 
       return [
@@ -860,7 +860,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 4. Product Editor Modal with full SEO suite */}
+      {/* 4. Product Editor Modal */}
       <ProductEditorModal
         key={editingProduct ? `edit-${editingProduct.id || editingProduct._id}` : (isEditorOpen ? "new-product" : "closed")}
         isOpen={isEditorOpen}

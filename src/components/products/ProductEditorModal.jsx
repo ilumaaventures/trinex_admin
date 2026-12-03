@@ -1,8 +1,7 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { TechnicalIcon } from "../ui/TechnicalIcon";
 import { Button } from "../ui/Button";
 import { CATEGORIES, api } from "../../services/api";
-import { slugify } from "../../services/seoService";
 
 const PRESET_IMAGES = [
   { label: "Transformers & Chokes", path: "/assets/products/transformers_chokes.jpg" },
@@ -30,20 +29,13 @@ function getInitialFormData(product, categoryList = []) {
       category: cat,
       categoryKey: catKey,
       description: product.description || "",
-      stock: product.stock ?? 10,
-      location: product.location || "Ready Stock (Delhi)",
-      delivery: product.delivery || "Immediate Dispatch",
-      compliance: product.compliance || "MIL-STD-883 / ISO 9001",
-      image: product.image || "/assets/products/transformers_chokes.jpg",
-      metaTitle: product.metaTitle || "",
-      metaDescription: product.metaDescription || "",
-      metaKeywords: product.metaKeywords || "",
-      slug: product.slug || "",
-      canonicalUrl: product.canonicalUrl || "",
-      robots: product.robots || "index, follow",
-      ogTitle: product.ogTitle || "",
-      ogDescription: product.ogDescription || "",
-      ogImage: product.ogImage || "",
+      stock: product.stock ?? "",
+      location: product.location || "",
+      delivery: product.delivery || "",
+      compliance: product.compliance || "",
+      manufacturer: product.manufacturer || "",
+      brand: product.brand || "",
+      image: product.image || "",
     };
   }
 
@@ -52,20 +44,13 @@ function getInitialFormData(product, categoryList = []) {
     category: "",
     categoryKey: "",
     description: "",
-    stock: 10,
-    location: "Ready Stock (Delhi)",
-    delivery: "Immediate Dispatch",
-    compliance: "MIL-STD-883 / ISO 9001",
-    image: "/assets/products/transformers_chokes.jpg",
-    metaTitle: "",
-    metaDescription: "",
-    metaKeywords: "",
-    slug: "",
-    canonicalUrl: "",
-    robots: "index, follow",
-    ogTitle: "",
-    ogDescription: "",
-    ogImage: "",
+    stock: "",
+    location: "",
+    delivery: "",
+    compliance: "",
+    manufacturer: "",
+    brand: "",
+    image: "",
   };
 }
 
@@ -167,28 +152,6 @@ export function ProductEditorModal({
     }
   };
 
-  // Auto-fill SEO metadata
-  const handleAutoFillSeo = () => {
-    const pn = formData.partNumber || "Component";
-    const cat = formData.category || "Defence Electronics";
-    const desc = formData.description || "Mil-Spec precision defence component.";
-    const compliance = (formData.compliance || "").trim();
-    const complianceSuffix = compliance && compliance !== "Standard" ? ` (${compliance})` : "";
-    const cleanSlug = slugify(`${pn}-${cat}`);
-
-    setFormData((prev) => ({
-      ...prev,
-      slug: cleanSlug,
-      metaTitle: `${pn} - ${cat}${complianceSuffix} | Trinex Systems LLP`,
-      metaDescription: `${pn} ${cat}${complianceSuffix}. ${desc.slice(0, 100)}. In stock with immediate dispatch from Trinex Systems LLP.`,
-      metaKeywords: `${pn}, ${cat}, ${compliance}, defence components, mil-spec, India defence electronics, aerospace parts, Make in India`,
-      canonicalUrl: `https://trinexsystems.in/products/${cleanSlug}`,
-      ogTitle: `${pn} (${cat}) - Trinex Systems Defence Stock`,
-      ogDescription: desc.slice(0, 150),
-      ogImage: prev.image,
-    }));
-  };
-
   const validate = () => {
     const errs = {};
     if (!formData.partNumber.trim()) errs.partNumber = "Part Number (SKU) is required";
@@ -208,31 +171,11 @@ export function ProductEditorModal({
       return;
     }
 
-    const pn = formData.partNumber.trim();
-    const cat = formData.category.trim();
-    const compliance = (formData.compliance || "").trim();
-    const complianceSuffix = compliance && compliance !== "Standard" ? ` (${compliance})` : "";
-    const cleanSlug = formData.slug.trim() || slugify(`${pn}-${cat}`);
-
     const finalProduct = {
       ...formData,
-      category: cat,
+      partNumber: formData.partNumber.trim(),
+      category: formData.category.trim(),
       categoryKey: formData.categoryKey.trim(),
-      slug: cleanSlug,
-      metaTitle:
-        formData.metaTitle.trim() || `${pn} - ${cat}${complianceSuffix} | Trinex Systems LLP`,
-      metaDescription:
-        formData.metaDescription.trim() ||
-        `${pn} ${cat}${complianceSuffix}. ${formData.description.slice(0, 100)}. In stock with immediate dispatch from Trinex Systems LLP.`,
-      canonicalUrl:
-        formData.canonicalUrl.trim() ||
-        `https://trinexsystems.in/products/${cleanSlug}`,
-      ogTitle: formData.ogTitle.trim() || formData.metaTitle.trim() || `${pn} (${cat}) - Trinex Systems`,
-      ogDescription:
-        formData.ogDescription.trim() ||
-        formData.metaDescription.trim() ||
-        formData.description.slice(0, 150),
-      ogImage: formData.ogImage || formData.image,
     };
 
     onSave(finalProduct);
@@ -253,10 +196,10 @@ export function ProductEditorModal({
             </div>
             <div>
               <h2 className="text-base font-heading font-extrabold tracking-wide uppercase">
-                {product?.id || product?._id ? "Edit Product & SEO Metadata" : "Add New Product with SEO Suite"}
+                {product?.id || product?._id ? "Edit Product Details" : "Add New Product"}
               </h2>
               <p className="text-[11px] text-white/70 font-sans">
-                SUBDOMAIN ENGINE &bull; admin.trinexsystems.in
+                INVENTORY MANAGEMENT &bull; admin.trinexsystems.in
               </p>
             </div>
           </div>
@@ -298,22 +241,6 @@ export function ProductEditorModal({
           >
             <TechnicalIcon name="box" className="w-3.5 h-3.5" />
             <span>2. Image Asset</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("seo")}
-            className={`py-3 px-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-              activeTab === "seo"
-                ? "border-[#527C50] text-[#202B25]"
-                : "border-transparent text-[#68736B] hover:text-[#202B25]"
-            }`}
-          >
-            <TechnicalIcon name="search" className="w-3.5 h-3.5" />
-            <span>3. SEO &amp; Meta Suite</span>
-            <span className="text-[10px] px-1.5 py-0.2 bg-[#527C50]/20 text-[#527C50] rounded font-sans font-semibold">
-              REQUIRED
-            </span>
           </button>
         </div>
 
@@ -462,20 +389,33 @@ export function ProductEditorModal({
                 </div>
               </div>
 
-              <div className="p-3.5 bg-[#F6F8F5] border border-[#527C50] rounded-[2px] flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <TechnicalIcon name="shield" className="w-4 h-4 text-[#527C50]" />
-                  <span className="text-xs text-[#202B25] font-semibold">
-                    Quick Action: Auto-generate optimized SEO title, description &amp; tags
-                  </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
+                    Manufacturer
+                  </label>
+                  <input
+                    type="text"
+                    name="manufacturer"
+                    value={formData.manufacturer}
+                    onChange={handleChange}
+                    placeholder="Verified OEM / Manufacturer name (optional)"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={handleAutoFillSeo}
-                  className="px-3 py-1.5 bg-[#527C50] hover:bg-[#315C3C] text-white text-xs font-bold uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
-                >
-                  âš¡ Auto-Populate SEO Fields
-                </button>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
+                    Brand
+                  </label>
+                  <input
+                    type="text"
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    placeholder="Verified Brand name (optional)"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -560,7 +500,6 @@ export function ProductEditorModal({
                         setFormData((prev) => ({
                           ...prev,
                           image: preset.path,
-                          ogImage: prev.ogImage || preset.path,
                         }))
                       }
                       className={`p-2 rounded-[2px] border text-left transition-all ${
@@ -584,161 +523,6 @@ export function ProductEditorModal({
             </div>
           )}
 
-          {/* TAB 3: SEO SUITE */}
-          {activeTab === "seo" && (
-            <div className="space-y-5">
-              <div className="flex items-center justify-between border-b border-[#E5EAE4] pb-3">
-                <div>
-                  <h3 className="text-sm font-heading font-bold text-[#202B25] uppercase">
-                    Search Engine Optimization (SEO) Metadata
-                  </h3>
-                  <p className="text-[11px] text-[#68736B]">
-                    Target keywords, SERP meta tags, and OpenGraph social previews.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAutoFillSeo}
-                  className="px-3 py-1.5 bg-[#315C3C] hover:bg-[#315C3C] text-[#527C50] text-xs font-mono uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
-                >
-                  âš¡ Auto-Generate
-                </button>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#202B25]">
-                    SEO Meta Title (Title Tag)
-                  </label>
-                  <span
-                    className={`text-[11px] font-mono ${
-                      formData.metaTitle.length > 60
-                        ? "text-amber-600 font-bold"
-                        : "text-[#68736B]"
-                    }`}
-                  >
-                    {formData.metaTitle.length}/60 chars (Recommended 50â€“60)
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  name="metaTitle"
-                  value={formData.metaTitle}
-                  onChange={handleChange}
-                  placeholder="e.g. TPP-95-40-400 Precision Aerospace Transformer | Trinex Systems"
-                  className="w-full px-3.5 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#202B25]">
-                    SEO Meta Description
-                  </label>
-                  <span
-                    className={`text-[11px] font-mono ${
-                      formData.metaDescription.length > 160
-                        ? "text-amber-600 font-bold"
-                        : "text-[#68736B]"
-                    }`}
-                  >
-                    {formData.metaDescription.length}/160 chars (Recommended 140â€“160)
-                  </span>
-                </div>
-                <textarea
-                  name="metaDescription"
-                  rows={2}
-                  value={formData.metaDescription}
-                  onChange={handleChange}
-                  placeholder="e.g. Sourcing high-frequency 400Hz pulse coupling transformers with immediate dispatch from Trinex Systems LLP, Delhi..."
-                  className="w-full px-3.5 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50] leading-relaxed"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
-                    URL Slug (Permalinks)
-                  </label>
-                  <div className="flex">
-                    <span className="inline-flex items-center px-2.5 bg-gray-100 border border-r-0 border-[#E5EAE4] text-[11px] text-gray-500 font-mono rounded-l-[2px]">
-                      /products/
-                    </span>
-                    <input
-                      type="text"
-                      name="slug"
-                      value={formData.slug}
-                      onChange={handleChange}
-                      placeholder="tpp-95-aerospace-transformer"
-                      className="w-full px-3 py-2 text-xs font-mono bg-white border border-[#E5EAE4] rounded-r-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
-                    Robots Indexing Directive
-                  </label>
-                  <select
-                    name="robots"
-                    value={formData.robots}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                  >
-                    <option value="index, follow">index, follow (Default: Recommended)</option>
-                    <option value="noindex, follow">noindex, follow (Hide from search)</option>
-                    <option value="index, nofollow">index, nofollow (Index page, ignore links)</option>
-                    <option value="noindex, nofollow">noindex, nofollow (Block completely)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
-                  Meta Keywords (Comma separated)
-                </label>
-                <input
-                  type="text"
-                  name="metaKeywords"
-                  value={formData.metaKeywords}
-                  onChange={handleChange}
-                  placeholder="mil-spec, transformers, 400Hz, aerospace, defence parts"
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#E5EAE4]">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
-                    Canonical URL Tag
-                  </label>
-                  <input
-                    type="url"
-                    name="canonicalUrl"
-                    value={formData.canonicalUrl}
-                    onChange={handleChange}
-                    placeholder="https://trinexsystems.in/products/..."
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#202B25] mb-1.5">
-                    Open Graph (og:image) URL
-                  </label>
-                  <input
-                    type="text"
-                    name="ogImage"
-                    value={formData.ogImage}
-                    onChange={handleChange}
-                    placeholder="Defaults to Product Image"
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-[#E5EAE4] rounded-[2px] focus:outline-none focus:ring-1 focus:ring-[#527C50]"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Modal Footer */}
           <div className="pt-4 border-t border-[#E5EAE4] flex items-center justify-between gap-3">
             <div className="text-xs text-[#68736B] font-sans font-medium">
@@ -749,7 +533,7 @@ export function ProductEditorModal({
                 CANCEL
               </Button>
               <Button variant="primary" type="submit">
-                {product?.id || product?._id ? "SAVE & UPDATE SEO" : "PUBLISH PRODUCT"}
+                {product?.id || product?._id ? "SAVE CHANGES" : "PUBLISH PRODUCT"}
               </Button>
             </div>
           </div>

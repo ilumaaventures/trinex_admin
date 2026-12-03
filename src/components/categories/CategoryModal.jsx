@@ -2,7 +2,15 @@ import { useState } from "react";
 import { TechnicalIcon } from "../ui/TechnicalIcon";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
-import { slugify } from "../../services/seoService";
+
+function slugify(text) {
+  return String(text || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 const PRESET_CATEGORY_IMAGES = [
   { label: "Transformers", path: "/assets/products/transformers_chokes.jpg" },
